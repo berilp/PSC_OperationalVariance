@@ -1,0 +1,53 @@
+//notes
+  Script Name : rs_PSC_OperationalVarianceReport.txt
+  Client Name : Public Storage
+  Created On  : 2025-08-15
+  Created By  : Beril Pehlivan
+  Description : YSR - Operational Variance
+  - run for multiple properties
+  Modified On : 
+
+
+//end notes 
+
+
+
+//select display
+
+select
+  p.scode Property_Code,
+  p.hmy phmy, 
+  p.saddr1 PropertyName,
+  t.upostdate Date,
+  u.scode Unit,
+  te.sfirstname + ' ' + te.slastname Tenant_Name,
+  t.snotes VarianceType,
+  t.stotalamount Rent,
+  case when t.snotes = 'Protection Plan / Insurance' then t.stotalamount else 0 end as Ins,
+  case when t.snotes like '%Retail%' then t.stotalamount else 0 end as Merch,
+  case when t.snotes like '5% Tax applied%' then t.stotalamount else 0 end as Tax,
+  pu.uname UserName,
+  '' Reason
+from
+  trans t
+  inner join detail d on d.hchkorchg = t.hmy
+  inner join tenant te on te.hmyperson = t.hperson
+  inner join unit u on u.hmy = t.hunit
+  inner join property p on p.hmy = t.hprop
+  inner join pmuser pu on pu.hmy = t.husercreatedby
+where
+  t.itype = 7
+  and t.snotes not in (
+    ':MoveIn - Rental Income',
+    ':MoveIn - Admin Fee',
+    'Rental Income',
+    'Admin Fee',
+    'Administration Fee',
+    ':MoveIn - Administration Fee',
+    ':Advance - Rent',
+    ':Advance - Rental Income',
+    ':MoveIn - Policy fee.',
+    ' '
+  )
+
+//end select 
