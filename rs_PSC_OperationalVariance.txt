@@ -10,7 +10,42 @@
 
 //end notes 
 
+//select header
+select 
+distinct 
+     p.scode Property_Code,
+  p.hmy phmy, 
+  p.saddr1 PropertyName,
+  DATENAME(WEEKDAY, CAST('#FromDate#' AS DATETIME)) + ', ' +
+  DATENAME(MONTH, CAST('#FromDate#' AS DATETIME)) + ' ' +
+  CAST(DAY(CAST('#FromDate#' AS DATETIME)) AS VARCHAR) + ', ' +
+  CAST(YEAR(CAST('#FromDate#' AS DATETIME)) AS VARCHAR) 
+  + ' to ' +
+  DATENAME(WEEKDAY, CAST('#ToDate#' AS DATETIME)) + ', ' +
+  DATENAME(MONTH, CAST('#ToDate#' AS DATETIME)) + ' ' +
+  CAST(DAY(CAST('#ToDate#' AS DATETIME)) AS VARCHAR) + ', ' +
+  CAST(YEAR(CAST('#ToDate#' AS DATETIME)) AS VARCHAR) 
+  AS ReportDateRange
+  from trans t
+  inner join property p on p.hmy = t.hprop
+where 1=1 and 
+  t.itype = 7
+   #conditions#
+  and t.snotes not in (
+    ':MoveIn - Rental Income',
+    ':MoveIn - Admin Fee',
+    'Rental Income',
+    'Admin Fee',
+    'Administration Fee',
+    ':MoveIn - Administration Fee',
+    ':Advance - Rent',
+    ':Advance - Rental Income',
+    ':MoveIn - Policy fee.',
+    ' '
+  )
+ 
 
+//end select 
 
 //select display
 
@@ -18,7 +53,7 @@ select
   p.scode Property_Code,
   p.hmy phmy, 
   p.saddr1 PropertyName,
-  t.upostdate Date,
+  cast(t.upostdate as DateTime) as PostDate,
   u.scode Unit,
   te.sfirstname + ' ' + te.slastname Tenant_Name,
   t.snotes VarianceType,
@@ -37,6 +72,7 @@ from
   inner join pmuser pu on pu.hmy = t.husercreatedby
 where
   t.itype = 7
+   #conditions#
   and t.snotes not in (
     ':MoveIn - Rental Income',
     ':MoveIn - Admin Fee',
@@ -49,5 +85,6 @@ where
     ':MoveIn - Policy fee.',
     ' '
   )
+ 
 
 //end select 
